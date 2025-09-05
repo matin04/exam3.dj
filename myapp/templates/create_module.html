@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if module %}Update{% else %}Create{% endif %} Module</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f7971e, #ffd200);
+            margin: 0;
+            padding: 0;
+        }
+
+        .navbar {
+            background-color: #2c3e50;
+            padding: 10px 20px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .navbar a:hover {
+            color: #f39c12;
+        }
+
+        .form-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 50px);
+            padding: 40px 20px;
+        }
+
+        .form-container {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        label {
+            font-weight: bold;
+            color: #444;
+            display: block;
+            margin: 10px 0 5px;
+        }
+
+        input[type="text"], input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            border-color: #f39c12;
+            box-shadow: 0 0 5px rgba(243, 156, 18, 0.5);
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            background: #f39c12;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: #e67e22;
+        }
+
+        .profile-link {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .profile-link a {
+            color: #f39c12;
+            text-decoration: none;
+        }
+
+        .profile-link a:hover {
+            text-decoration: underline;
+        }
+
+        .video-preview {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .video-preview video {
+            max-width: 100%;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        {% if not request.session.user_id %}
+            <a href="{% url 'register' %}">Register</a>
+            <a href="{% url 'login' %}">Login</a>
+        {% else %}
+            <a href="{% url 'course-list' %}">Courses</a>
+            <a href="{% url 'my-profile' %}">Profile</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% endif %}
+    </nav>
+
+    <div class="form-wrapper">
+        <div class="form-container">
+            <h2>{% if module %}Update{% else %}Create{% endif %} Module for {{ course.title }}</h2>
+
+            <div class="profile-link">
+                <a href="{% url 'module-list' course.id %}">← Back to Modules</a>
+            </div>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <label>Description:</label>
+                <input type="text" name="description" value="{{ module.description|default:'' }}">
+
+                <label>Video:</label>
+                <input type="file" name="video">
+
+                {% if module and module.video %}
+                    <div class="video-preview">
+                        <video controls>
+                            <source src="{{ module.video.url }}" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                {% endif %}
+
+                <button type="submit">{% if module %}Update{% else %}Create{% endif %}</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

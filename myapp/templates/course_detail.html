@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ course.title }} — Details</title>
+    <style>
+:root {
+    --primary: #3498db;
+    --primary-dark: #2980b9;
+    --accent: #1abc9c;
+    --danger: #c0392b;
+    --bg: linear-gradient(135deg, #fdfbfb, #ebedee);
+    --text-dark: #2c3e50;
+    --shadow: 0 8px 24px rgba(0,0,0,0.1);
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: var(--bg);
+    margin: 0;
+    padding: 0;
+    color: var(--text-dark);
+}
+
+.navbar {
+    background-color: var(--text-dark);
+    padding: 14px 24px;
+    display: flex;
+    gap: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.navbar a {
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.navbar a:hover {
+    color: var(--accent);
+}
+
+.container {
+    max-width: 800px;
+    margin: 60px auto;
+    padding: 40px 30px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h2 {
+    font-size: 28px;
+    margin-bottom: 16px;
+}
+
+p {
+    font-size: 16px;
+    color: #555;
+    margin-bottom: 12px;
+}
+
+h4 {
+    margin-top: 30px;
+    color: #34495e;
+}
+
+video {
+    width: 100%;
+    max-width: 720px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.comments {
+    margin-top: 40px;
+}
+
+.comments h3 {
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+
+.comments ul {
+    list-style: none;
+    padding: 0;
+}
+
+.comments li {
+    background: #f1f2f6;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    position: relative;
+}
+
+.comment-author {
+    font-weight: bold;
+    color: #34495e;
+}
+
+.comment-text {
+    margin-top: 6px;
+    color: #555;
+}
+
+.comments form {
+    margin-top: 20px;
+}
+
+textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    resize: vertical;
+    font-size: 15px;
+    transition: border-color 0.3s ease;
+}
+
+textarea:focus {
+    border-color: var(--primary);
+    outline: none;
+}
+
+button {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 12px;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: var(--primary-dark);
+}
+
+.delete-btn {
+    background: none;
+    border: none;
+    color: var(--danger);
+    font-weight: bold;
+    cursor: pointer;
+    margin-left: 10px;
+    transition: text-decoration 0.3s ease;
+}
+
+.delete-btn:hover {
+    text-decoration: underline;
+}
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        {% if not request.session.user_id %}
+            <a href="{% url 'register' %}">Register</a>
+            <a href="{% url 'login' %}">Login</a>
+        {% else %}
+            <a href="{% url 'course-list' %}">Courses</a>
+            <a href="{% url 'my-profile' %}">Profile</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% endif %}
+        <a href="{% url 'home' %}">Home</a>
+    </nav>
+
+    <div class="container">
+        <h2>{{ course.title }}</h2>
+        <p><strong>Description:</strong> {{ course.description }}</p>
+        <p><strong>Price:</strong> ${{ course.price }}</p>
+
+        {% if course.video %}
+            <h4>Main Course Video:</h4>
+            <video style="width: 200px; height: 300px;" controls>
+                <source src="{{ course.video.url }}" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        {% endif %}
+
+        {% if request.session.user_id %}
+            {% for module in course.module_set.all %}
+                {% if module.video %}
+                    <h4>Module: {{ module.description }}</h4>
+                    <video controls>
+                        <source src="{{ module.video.url }}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                {% endif %}
+            {% empty %}
+                <p><em>No modules available for this course.</em></p>
+            {% endfor %}
+        {% else %}
+            <p><em>You must be registered to view the videos.</em></p>
+            <a href="{% url 'login' %}">Login</a> | <a href="{% url 'register' %}">Register</a>
+        {% endif %}
+
+        <div class="comments">
+            <h3>Comments:</h3>
+            <ul>
+                {% for comment in course.comment_set.all %}
+                    <li>
+                        <span class="comment-author">{{ comment.user.username }}</span>
+                        <div class="comment-text">{{ comment.text }}</div>
+                        {% if request.session.user_id == comment.user.id or request.session.user_id == course.author.id %}
+                            <form method="post" action="{% url 'delete-comment' comment.id %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="delete-btn">Delete</button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% empty %}
+                    <li>No comments yet.</li>
+                {% endfor %}
+            </ul>
+
+            {% if request.session.user_id %}
+                <form method="post" action="{% url 'course-detail' course.id %}">
+                    {% csrf_token %}
+                    <textarea name="text" placeholder="Write your comment..." required></textarea>
+                    <button type="submit">Add Comment</button>
+                </form>
+            {% else %}
+                <p><em>You must be logged in to comment.</em></p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Modules for {{ course.title }}</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            margin: 0;
+            padding: 0;
+        }
+
+        .navbar {
+            background-color: #2c3e50;
+            padding: 10px 20px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .navbar a:hover {
+            color: #e67e22;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 40px 20px;
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .module {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .module video {
+            margin-top: 10px;
+            border-radius: 6px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .module .actions {
+            margin-top: 10px;
+        }
+
+        .module .actions a,
+        .module .actions button {
+            color: #e67e22;
+            background: none;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            margin-right: 10px;
+            text-decoration: none;
+        }
+
+        .module .actions a:hover,
+        .module .actions button:hover {
+            text-decoration: underline;
+        }
+
+        .actions {
+            margin-bottom: 30px;
+        }
+
+        .actions a {
+            display: inline-block;
+            background-color: #e67e22;
+            color: white;
+            padding: 10px 15px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .actions a:hover {
+            background-color: #d35400;
+        }
+
+        .comments {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .comments h4 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        .comments li {
+            margin-bottom: 10px;
+        }
+
+        .comments form {
+            display: inline;
+        }
+
+        .comments button {
+            background: none;
+            border: none;
+            color: #c0392b;
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .comments button:hover {
+            text-decoration: underline;
+        }
+
+        .comments a {
+            color: #2980b9;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .comments a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        {% if not request.session.user_id %}
+            <a href="{% url 'register' %}">Register</a>
+            <a href="{% url 'login' %}">Login</a>
+        {% else %}
+            <a href="{% url 'course-list' %}">Courses</a>
+            <a href="{% url 'my-profile' %}">Profile</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% endif %}
+    </nav>
+
+    <div class="container">
+        <h2>Modules for {{ course.title }}</h2>
+
+        <div class="actions">
+            <a href="{% url 'create-module' course.id %}">Add New Module</a>
+            <a href="{% url 'my-profile' %}">Back to Profile</a>
+        </div>
+
+        {% for mod in modules %}
+            <div class="module">
+                <strong>{{ mod.description }}</strong><br>
+                {% if mod.video %}
+                    <video  controls style="width: 200px;">
+                        <source  src="{{ mod.video.url }}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                {% endif %}
+                <div class="actions">
+                    <a href="{% url 'update-module' mod.id %}">Edit</a>
+                    <form action="{% url 'delete-module' mod.id %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit">Delete</button>
+                    </form>
+                </div>
+            </div>
+        {% empty %}
+            <p>No modules available.</p>
+        {% endfor %}
+
+        <div class="comments">
+            <h4>Comments:</h4>
+            <ul>
+                {% for comment in course.comment_set.all %}
+                    <li>
+                        <strong>{{ comment.user.username }}</strong>: {{ comment.text }}
+                        {% if comment.user.id == request.session.user_id %}
+                            <form action="{% url 'delete-comment' comment.id %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit">Delete</button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% empty %}
+                    <li>No comments yet.</li>
+                {% endfor %}
+            </ul>
+            <a href="{% url 'add-course-comment' course.id %}">Add Comment</a>
+        </div>
+    </div>
+</body>
+</html>
